@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stream</title>
+</head>
+
+<body>
+  <h1>Stream</h1>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      console.log('Document is ready');
+      // Vanilla JavaScript EventSource Client
+      const eventSource = new EventSource('http://localhost:5105/api/gateway/stream-proxy');
+
+      // Handle default/unnamed messages
+      eventSource.onmessage = (event) => {
+        console.log('Received generic SSE message:', event.data);
+      };
+
+      // Handle custom "stockTick" named event
+      eventSource.addEventListener('stockTick', (event) => {
+        const stock = JSON.parse(event.data);
+        console.log(`[Stock Update] ${stock.Symbol}: $${stock.Price}`, stock);
+      });
+
+      // Connection state listener
+      eventSource.onopen = () => {
+        console.log('SSE connection opened successfully!');
+      };
+
+      // Error handling & reconnection
+      eventSource.onerror = (err) => {
+        console.error('SSE connection error or closed by server:', err);
+        if (eventSource.readyState === EventSource.CLOSED) {
+          console.log('Connection closed.');
+        }
+      };
+
+      // To close the connection cleanly:
+      // eventSource.close();
+    });
+  </script>
+</body>
+
+</html>
